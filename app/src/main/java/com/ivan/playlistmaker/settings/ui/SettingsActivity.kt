@@ -16,7 +16,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private val settingsViewModel: SettingsViewModel by viewModels {
         SettingsViewModelFactory(
-            Creator.provideSharingInteractor(this),
+            Creator.provideSharingInteractor(applicationContext),
             Creator.provideSettingsInteractor(applicationContext)
         )
     }

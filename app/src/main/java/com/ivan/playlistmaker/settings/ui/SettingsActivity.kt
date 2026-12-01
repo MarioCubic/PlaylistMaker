@@ -6,7 +6,6 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.ivan.playlistmaker.App
 import com.ivan.playlistmaker.R
 import com.ivan.playlistmaker.creator.Creator
 import com.ivan.playlistmaker.databinding.ActivitySettingsBinding
@@ -18,7 +17,7 @@ class SettingsActivity : AppCompatActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels {
         SettingsViewModelFactory(
             Creator.provideSharingInteractor(this),
-            Creator.provideSettingsInteractor(this)
+            Creator.provideSettingsInteractor(applicationContext)
         )
     }
 
@@ -29,7 +28,14 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
         setupWindowInsets()
         setupListeners()
+        setupObservers()
 
+    }
+
+    private fun setupObservers() {
+        settingsViewModel.themeSettings.observe(this) { themeSettings ->
+            binding.themeSwitcher.isChecked = themeSettings.isDarkTheme
+        }
     }
 
     private fun setupWindowInsets() {
@@ -41,10 +47,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        binding.themeSwitcher.isChecked = settingsViewModel.getThemeSettings()
         binding.themeSwitcher.setOnCheckedChangeListener { _, checked ->
             settingsViewModel.updateThemeSetting(checked)
-            (applicationContext as App).darkTheme = checked
         }
 
         binding.header.setNavigationOnClickListener {

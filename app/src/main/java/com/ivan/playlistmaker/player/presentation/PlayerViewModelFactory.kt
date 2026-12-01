@@ -5,10 +5,10 @@ import androidx.lifecycle.ViewModelProvider
 import com.ivan.playlistmaker.player.domain.api.PlayerInteractor
 
 
-class PlayerViewModelFactory(private val playerInteractor: PlayerInteractor) : ViewModelProvider.Factory {
+class PlayerViewModelFactory(private val playerInteractor: PlayerInteractor, private val url: String?) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(PlayerViewModel::class.java)) {
-            return PlayerViewModel(playerInteractor) as T
+            return PlayerViewModel(playerInteractor, url) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

@@ -5,35 +5,41 @@ import com.ivan.playlistmaker.player.domain.api.PlayerRepository
 
 class PlayerRepositoryImpl : PlayerRepository {
 
-    private var mediaPlayer = MediaPlayer()
+    private var mediaPlayer: MediaPlayer? = null
 
     override fun preparePlayer(url: String, onPrepared: () -> Unit) {
-        mediaPlayer.setDataSource(url)
-        mediaPlayer.prepareAsync()
-        mediaPlayer.setOnPreparedListener {
+        mediaPlayer = MediaPlayer()
+        mediaPlayer?.setDataSource(url)
+        mediaPlayer?.setOnPreparedListener {
             onPrepared()
         }
-        mediaPlayer.setOnCompletionListener {
+        mediaPlayer?.setOnCompletionListener {
             onPrepared()
         }
+        mediaPlayer?.prepareAsync()
     }
 
     override fun startPlayer(onPlay: () -> Unit) {
-        mediaPlayer.start()
-        onPlay()
+        mediaPlayer?.let {
+            it.start()
+            onPlay()
+        }
     }
 
     override fun pausePlayer(onPause: () -> Unit) {
-        mediaPlayer.pause()
-        onPause()
+        mediaPlayer?.let {
+            it.pause()
+            onPause()
+        }
     }
 
-    override fun releaseTrack(onRelease: () -> Unit) {
-        mediaPlayer.release()
-        onRelease()
+    override fun releaseTrack() {
+        mediaPlayer?.release()
+        mediaPlayer = null
     }
 
     override fun currentPosition(): Int {
-        return mediaPlayer.currentPosition
+        return mediaPlayer?.currentPosition ?: 0
     }
+
 }

@@ -4,6 +4,6 @@ interface PlayerInteractor {
     fun prepareTrack(url: String, onPrepared: () -> Unit)
     fun playTrack(onPlay: () -> Unit)
     fun pauseTrack(onPause: () -> Unit)
-    fun releaseTrack(onRelease: () -> Unit)
+    fun releaseTrack()
     fun currentPosition(): Int
 }

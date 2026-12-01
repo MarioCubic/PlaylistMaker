@@ -4,6 +4,6 @@ interface PlayerRepository {
     fun preparePlayer(url: String, onPrepared: () -> Unit)
     fun startPlayer(onPlay: () -> Unit)
     fun pausePlayer(onPause: () -> Unit)
-    fun releaseTrack(onRelease: () -> Unit)
+    fun releaseTrack()
     fun currentPosition(): Int
 }

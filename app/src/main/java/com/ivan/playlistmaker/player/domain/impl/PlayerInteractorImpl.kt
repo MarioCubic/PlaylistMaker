@@ -17,8 +17,8 @@ class PlayerInteractorImpl(private val repository: PlayerRepository) : PlayerInt
         repository.pausePlayer(onPause)
     }
 
-    override fun releaseTrack(onRelease: () -> Unit) {
-        repository.releaseTrack(onRelease)
+    override fun releaseTrack() {
+        repository.releaseTrack()
     }
 
     override fun currentPosition(): Int {

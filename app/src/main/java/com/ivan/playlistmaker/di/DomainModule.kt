@@ -15,10 +15,10 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val domainModule = module {
-    single<TracksInteractor> { TracksInteractorImpl(get()) }
-    single<SearchHistoryInteractor> { SearchHistoryInteractorImpl(get()) }
-    single<PlayerInteractor> { PlayerInteractorImpl(get()) }
-    single<SettingsInteractor> { SettingsInteractorImpl(get()) }
+    factory<TracksInteractor> { TracksInteractorImpl(get()) }
+    factory<SearchHistoryInteractor> { SearchHistoryInteractorImpl(get()) }
+    factory<PlayerInteractor> { PlayerInteractorImpl(get()) }
+    factory<SettingsInteractor> { SettingsInteractorImpl(get()) }
 
     single<SharingInteractor> {
         val context = androidContext()

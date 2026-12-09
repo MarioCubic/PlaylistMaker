@@ -2,24 +2,17 @@ package com.ivan.playlistmaker.settings.ui
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ivan.playlistmaker.R
-import com.ivan.playlistmaker.creator.Creator
 import com.ivan.playlistmaker.databinding.ActivitySettingsBinding
 import com.ivan.playlistmaker.settings.presentation.SettingsViewModel
-import com.ivan.playlistmaker.settings.presentation.SettingsViewModelFactory
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
-    private val settingsViewModel: SettingsViewModel by viewModels {
-        SettingsViewModelFactory(
-            Creator.provideSharingInteractor(applicationContext),
-            Creator.provideSettingsInteractor(applicationContext)
-        )
-    }
+    private val settingsViewModel: SettingsViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

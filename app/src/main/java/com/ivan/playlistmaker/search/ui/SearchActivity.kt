@@ -7,7 +7,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.inputmethod.EditorInfo
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -16,14 +15,13 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import com.google.gson.Gson
-import com.ivan.playlistmaker.creator.Creator
 import com.ivan.playlistmaker.data.dto.Track
 import com.ivan.playlistmaker.databinding.ActivitySearchBinding
 import com.ivan.playlistmaker.player.ui.PlayerActivity
 import com.ivan.playlistmaker.search.presentation.SearchScreenState
 import com.ivan.playlistmaker.search.presentation.SearchViewModel
-import com.ivan.playlistmaker.search.presentation.SearchViewModelFactory
 import com.ivan.playlistmaker.search.ui.adapters.TrackAdapter
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class SearchActivity : AppCompatActivity() {
 
@@ -32,13 +30,8 @@ class SearchActivity : AppCompatActivity() {
 
     private var isClickAllowed = true
     private lateinit var binding: ActivitySearchBinding
-    private val searchViewModel: SearchViewModel by viewModels {
-        SearchViewModelFactory(
-            Creator.provideTracksInteractor(),
-            Creator.provideSearchHistoryInteractor(applicationContext)
-        )
-    }
-    private lateinit var searchRunnable : Runnable
+    private val searchViewModel: SearchViewModel by viewModel()
+    private lateinit var searchRunnable: Runnable
     private val searchHandler = Handler(Looper.getMainLooper())
 
 
@@ -48,7 +41,8 @@ class SearchActivity : AppCompatActivity() {
         enableEdgeToEdge()
         binding = ActivitySearchBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        searchRunnable = Runnable { searchViewModel.fetchTracks(binding.searchInput.text.toString()) }
+        searchRunnable =
+            Runnable { searchViewModel.fetchTracks(binding.searchInput.text.toString()) }
         setupWindowInsets()
         setupRecycler()
         setupListeners()
@@ -219,12 +213,11 @@ class SearchActivity : AppCompatActivity() {
             nothingFoundImg.isVisible = true
         }
     }
+
     @SuppressLint("NotifyDataSetChanged")
     private fun adapterNotify() {
         adapter.notifyDataSetChanged()
     }
-
-
 
 
     companion object {

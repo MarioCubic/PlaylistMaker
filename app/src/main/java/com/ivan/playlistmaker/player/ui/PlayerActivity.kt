@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -13,20 +12,18 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.ivan.playlistmaker.R
-import com.ivan.playlistmaker.creator.Creator
 import com.ivan.playlistmaker.data.dto.Track
 import com.ivan.playlistmaker.databinding.ActivityPlayerBinding
 import com.ivan.playlistmaker.player.presentation.PlayerScreenState
 import com.ivan.playlistmaker.player.presentation.PlayerViewModel
-import com.ivan.playlistmaker.player.presentation.PlayerViewModelFactory
+import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.core.parameter.parametersOf
 
 class PlayerActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPlayerBinding
     private var url: String? = null
-    private val playerViewModel: PlayerViewModel by viewModels {
-        PlayerViewModelFactory(
-            Creator.providePlayerInteractor(), url
-        )
+    private val playerViewModel: PlayerViewModel by viewModel {
+        parametersOf(url)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

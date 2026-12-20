@@ -24,4 +24,15 @@
     <string name="genre">Жанр</string>
     <string name="country">Страна</string>
     <string name="error_player">Отсутствует звуковая дорожка</string>
+    <string name="favorites">Избранные треки</string>
+    <string name="playlists">Плейлисты</string>
+    <string name="mediaLibrary_placeholder">Ваша медиатека пуста</string>
+    <string name="playlists_placeholder">Вы не создали\nни одного плейлиста</string>
+    <string name="newPlaylist">Новый плейлист</string>
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+
 </resources>

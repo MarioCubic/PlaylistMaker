@@ -28,16 +28,17 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".mediaLibrary.ui.MediaActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".search.ui.SearchActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".player.ui.PlayerActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".mediaLibrary.ui.MediaActivity"
+            android:exported="false"
+            android:theme="@style/Base.Theme.PlaylistMaker"
             android:windowSoftInputMode="adjustResize" />
     </application>
 

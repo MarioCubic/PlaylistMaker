@@ -5,14 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import com.ivan.playlistmaker.R
 import com.ivan.playlistmaker.databinding.FragmentPlaylistsBinding
 import com.ivan.playlistmaker.mediaLibrary.presentation.PlaylistsViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class PlaylistsFragment : Fragment() {
-    private lateinit var binding: FragmentPlaylistsBinding
-
+    private var _binding: FragmentPlaylistsBinding? = null
+    private val binding get() = _binding!!
 
     companion object {
         fun newInstance() = PlaylistsFragment()
@@ -20,17 +19,18 @@ class PlaylistsFragment : Fragment() {
 
     private val viewModel: PlaylistsViewModel by viewModel()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = FragmentPlaylistsBinding.inflate(layoutInflater)
-
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        return inflater.inflate(R.layout.fragment_playlists, container, false)
+        _binding = FragmentPlaylistsBinding.inflate(inflater, container, false)
+        val view = binding.root
+        return view
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun hidePlaceholder() {

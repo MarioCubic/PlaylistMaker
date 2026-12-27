@@ -1,49 +1,51 @@
 package com.ivan.playlistmaker.search.ui
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.google.gson.Gson
 import com.ivan.playlistmaker.data.dto.Track
-import com.ivan.playlistmaker.databinding.ActivitySearchBinding
-import com.ivan.playlistmaker.player.ui.PlayerActivity
+import com.ivan.playlistmaker.databinding.FragmentSearchBinding
 import com.ivan.playlistmaker.search.presentation.SearchScreenState
 import com.ivan.playlistmaker.search.presentation.SearchViewModel
 import com.ivan.playlistmaker.search.ui.adapters.TrackAdapter
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class SearchActivity : AppCompatActivity() {
+class SearchFragment : Fragment() {
 
     private var tracks = ArrayList<Track>()
     private val adapter = TrackAdapter(tracks)
 
     private var isClickAllowed = true
-    private lateinit var binding: ActivitySearchBinding
+    private var _binding: FragmentSearchBinding? = null
+    private val binding get() = _binding!!
     private val searchViewModel: SearchViewModel by viewModel()
     private lateinit var searchRunnable: Runnable
     private val searchHandler = Handler(Looper.getMainLooper())
 
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentSearchBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        binding = ActivitySearchBinding.inflate(layoutInflater)
-        setContentView(binding.root)
         searchRunnable =
             Runnable { searchViewModel.fetchTracks(binding.searchInput.text.toString()) }
-        setupWindowInsets()
         setupRecycler()
         setupListeners()
         observeViewModel()
@@ -51,7 +53,7 @@ class SearchActivity : AppCompatActivity() {
     }
 
     private fun observeViewModel() {
-        searchViewModel.screenState.observe(this) { screenState ->
+        searchViewModel.screenState.observe(viewLifecycleOwner) { screenState ->
             when (screenState) {
                 is SearchScreenState.DataLoaded -> {
                     adapter.changeHeaderFooter(false)
@@ -89,26 +91,17 @@ class SearchActivity : AppCompatActivity() {
 
     private fun setupRecycler() {
         binding.musicRecycler.apply {
-            adapter = this@SearchActivity.adapter
+            adapter = this@SearchFragment.adapter
         }
     }
 
-    private fun setupWindowInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-    }
 
     private fun setupListeners() {
         binding.searchInput.post {
             binding.searchInput.requestFocus()
         }
 
-        binding.header.setNavigationOnClickListener {
-            finish()
-        }
+
         binding.searchInput.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus && binding.searchInput.text.isEmpty()) {
                 searchViewModel.readHistory()
@@ -121,10 +114,6 @@ class SearchActivity : AppCompatActivity() {
             tracks.clear()
             adapterNotify()
 
-            WindowInsetsControllerCompat(
-                window,
-                window.decorView
-            ).hide(WindowInsetsCompat.Type.ime())
         }
         binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -141,9 +130,8 @@ class SearchActivity : AppCompatActivity() {
                 searchHandler.removeCallbacks(searchRunnable)
                 searchViewModel.saveHistory(track)
                 val json = Gson().toJson(track)
-                val playerIntent = Intent(this, PlayerActivity::class.java)
-                playerIntent.putExtra("track", json)
-                startActivity(playerIntent)
+                val action = SearchFragmentDirections.actionSearchFragmentToPlayerFragment(json)
+                findNavController().navigate(action)
             }
         }
         adapter.onClearHistoryClick = {
@@ -219,6 +207,10 @@ class SearchActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 
     companion object {
         private const val SEARCH_DEBOUNCE_DELAY = 2000L

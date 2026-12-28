@@ -30,7 +30,7 @@ class MediaFragment : Fragment() {
     }
 
     private fun setupViewPager() {
-        binding.viewPager.adapter = ViewPagerAdapter(childFragmentManager, lifecycle)
+        binding.viewPager.adapter = ViewPagerAdapter(childFragmentManager, viewLifecycleOwner.lifecycle)
 
         tabMediator = TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
             when (position) {

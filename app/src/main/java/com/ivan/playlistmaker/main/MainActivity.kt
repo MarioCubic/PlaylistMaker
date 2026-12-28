@@ -26,17 +26,18 @@ class MainActivity : AppCompatActivity() {
 
         val navHostFragment = supportFragmentManager.findFragmentById(binding.fragmentContainerView.id) as NavHostFragment
         val navController = navHostFragment.navController
+
         val bottomNavigationView = findViewById<BottomNavigationView>(binding.bottomNavigationView.id)
         bottomNavigationView.setupWithNavController(navController)
         navController.addOnDestinationChangedListener { _, destination, _ ->
 
             when (destination.id) {
-                R.id.playerFragment -> {
-                    binding.bottomNavigationGroup.isVisible = false
+                R.id.searchFragment, R.id.mediaFragment, R.id.settingsFragment -> {
+                    binding.bottomNavigationGroup.isVisible = true
                 }
 
                 else -> {
-                    binding.bottomNavigationGroup.isVisible = true
+                    binding.bottomNavigationGroup.isVisible = false
                 }
             }
         }

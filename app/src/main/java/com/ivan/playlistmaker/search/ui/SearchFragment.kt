@@ -30,7 +30,8 @@ class SearchFragment : Fragment() {
     private var _binding: FragmentSearchBinding? = null
     private val binding get() = _binding!!
     private val searchViewModel: SearchViewModel by viewModel()
-    private lateinit var searchRunnable: Runnable
+    private var searchRunnable: Runnable? = null
+    private var clickRunnable: Runnable? = null
     private val searchHandler = Handler(Looper.getMainLooper())
 
     override fun onCreateView(
@@ -97,9 +98,7 @@ class SearchFragment : Fragment() {
 
 
     private fun setupListeners() {
-        binding.searchInput.post {
             binding.searchInput.requestFocus()
-        }
 
 
         binding.searchInput.setOnFocusChangeListener { _, hasFocus ->
@@ -122,12 +121,17 @@ class SearchFragment : Fragment() {
             false
         }
         binding.updateButton.setOnClickListener {
-            searchHandler.removeCallbacks(searchRunnable)
-            searchHandler.post(searchRunnable)
+            searchRunnable?.let{
+                searchHandler.removeCallbacks(it)
+                searchHandler.post(it)
+            }
+
         }
         adapter.onTrackClick = { track ->
             if (clickDebounce()) {
-                searchHandler.removeCallbacks(searchRunnable)
+                searchRunnable?.let {
+                    searchHandler.removeCallbacks(it)
+                }
                 searchViewModel.saveHistory(track)
                 val json = Gson().toJson(track)
                 val action = SearchFragmentDirections.actionSearchFragmentToPlayerFragment(json)
@@ -156,21 +160,34 @@ class SearchFragment : Fragment() {
 
     private fun searchDebounce() {
         if (binding.searchInput.text.isBlank()) {
-            searchHandler.removeCallbacks(searchRunnable)
+            searchRunnable?.let {
+                searchHandler.removeCallbacks(it)
+            }
         } else {
             binding.progressBar.isVisible = true
-            searchHandler.removeCallbacks(searchRunnable)
-            searchHandler.postDelayed(searchRunnable, SEARCH_DEBOUNCE_DELAY)
+            searchRunnable?.let {
+                searchHandler.removeCallbacks(it)
+                searchHandler.postDelayed(it, SEARCH_DEBOUNCE_DELAY)
+            }
         }
     }
 
     private fun clickDebounce(): Boolean {
-        val current = isClickAllowed
-        if (isClickAllowed) {
-            isClickAllowed = false
-            searchHandler.postDelayed({ isClickAllowed = true }, CLICK_DEBOUNCE_DELAY)
+        if (!isClickAllowed) return false
+
+        isClickAllowed = false
+
+        clickRunnable = Runnable {
+            isClickAllowed = true
+            clickRunnable = null
         }
-        return current
+
+        searchHandler.postDelayed(
+            clickRunnable!!,
+            CLICK_DEBOUNCE_DELAY
+        )
+
+        return true
     }
 
     private fun allPlaceholdersDisabled() {
@@ -208,6 +225,11 @@ class SearchFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        searchRunnable?.let(searchHandler::removeCallbacks)
+        clickRunnable?.let(searchHandler::removeCallbacks)
+        searchHandler.removeCallbacksAndMessages(null)
+        searchRunnable = null
+        clickRunnable = null
         super.onDestroyView()
         _binding = null
     }

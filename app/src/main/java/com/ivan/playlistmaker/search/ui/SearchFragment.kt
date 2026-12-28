@@ -230,6 +230,7 @@ class SearchFragment : Fragment() {
         searchHandler.removeCallbacksAndMessages(null)
         searchRunnable = null
         clickRunnable = null
+        isClickAllowed = true
         super.onDestroyView()
         _binding = null
     }

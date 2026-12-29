@@ -1,42 +1,50 @@
 package com.ivan.playlistmaker.player.ui
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.ivan.playlistmaker.R
 import com.ivan.playlistmaker.data.dto.Track
-import com.ivan.playlistmaker.databinding.ActivityPlayerBinding
+import com.ivan.playlistmaker.databinding.FragmentPlayerBinding
 import com.ivan.playlistmaker.player.presentation.PlayerScreenState
 import com.ivan.playlistmaker.player.presentation.PlayerViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
 
-class PlayerActivity : AppCompatActivity() {
-    private lateinit var binding: ActivityPlayerBinding
+class PlayerFragment : Fragment() {
+    private var _binding:FragmentPlayerBinding? = null
+    private val binding get() = _binding!!
     private var url: String? = null
     private val playerViewModel: PlayerViewModel by viewModel {
         parametersOf(url)
     }
+    private val args: PlayerFragmentArgs by navArgs()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        val json = intent.getStringExtra("track")
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentPlayerBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val json = args.track
         val type = object : TypeToken<Track>() {}.type
         val track: Track = Gson().fromJson(json, type)
         url = track.previewUrl
 
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        binding = ActivityPlayerBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        setupWindowInsets()
         observeViewModel()
         setupListeners()
 
@@ -59,26 +67,18 @@ class PlayerActivity : AppCompatActivity() {
         binding.trackName.isSelected = true
         binding.artistName.isSelected = true
 
-
     }
 
     private fun setupListeners() {
         val navToolbar = binding.header
         navToolbar.setNavigationOnClickListener {
-            finish()
+            findNavController().popBackStack()
         }
         binding.playPauseButton.setOnClickListener {
             playerViewModel.onClickButtonPlay()
         }
     }
 
-    private fun setupWindowInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-    }
 
 
     private fun viewVisibility(view: View, data: String): String {
@@ -91,7 +91,7 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun observeViewModel() {
-        playerViewModel.screenState.observe(this) { screenState ->
+        playerViewModel.screenState.observe(viewLifecycleOwner) { screenState ->
             when (screenState) {
                 is PlayerScreenState.Default -> {
                     binding.playPauseButton.isEnabled = false
@@ -118,7 +118,7 @@ class PlayerActivity : AppCompatActivity() {
                 }
 
                 is PlayerScreenState.OnError -> {
-                    Toast.makeText(this, getString(R.string.error_player), Toast.LENGTH_SHORT)
+                    Toast.makeText(requireContext(), getString(R.string.error_player), Toast.LENGTH_SHORT)
                         .show()
                 }
 
@@ -129,8 +129,9 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
-    override fun onPause() {
-        super.onPause()
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
 
